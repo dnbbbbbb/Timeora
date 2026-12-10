@@ -1,20 +1,21 @@
-"""main.py - Ứng dụng đồng hồ tập trung Timeora (Tkinter)."""
+"""main.py - Giao diện chính (Tkinter) của ứng dụng Timeora."""
+
+import sys
+
+sys.dont_write_bytecode = True  # Không tạo thư mục __pycache__ khi import module
 
 import ctypes
 import tkinter as tk
 from tkinter import messagebox
 
 try:
-    ctypes.windll.shcore.SetProcessDpiAwareness(1)  # Bật HiDPI giúp giao diện sắc nét trên Windows
+    ctypes.windll.shcore.SetProcessDpiAwareness(1)  # Bật HiDPI giúp giao diện sắc nét
 except Exception:
     pass
 
-try:
-    import winsound
-except ImportError:
-    winsound = None
+import sound
+from timer import PRESETS, FocusTimer
 
-PRESETS = [15, 25, 45, 60]  # 4 mốc thời gian phổ biến (phút)
 BG, FG, ACCENT, BTN = "#1E1E2E", "#F8FAFC", "#38BDF8", "#334155"
 
 
@@ -25,19 +26,12 @@ class TimeoraApp:
         self.root.configure(bg=BG, padx=28, pady=20)
         self.root.resizable(False, False)
 
-        self.minutes = 25
-        self.seconds_left = self.minutes * 60
-        self.running = False
-        self.timer_id = None
-        self.sessions = 0
-        self.total_minutes = 0
-
+        self.timer = FocusTimer(root, on_tick=self.update_time, on_finish=self.on_session_done)
         self.build_ui()
 
-    # ---------- 1. GIAO DIỆN ----------
     def build_ui(self):
         tk.Label(self.root, text="TIMEORA", font=("Segoe UI", 20, "bold"), bg=BG, fg=ACCENT).pack(pady=(0, 6))
-        self.timer_label = tk.Label(self.root, text="25:00", font=("Consolas", 52, "bold"), bg=BG, fg=FG)
+        self.timer_label = tk.Label(self.root, text=self.timer.format_time(), font=("Consolas", 52, "bold"), bg=BG, fg=FG)
         self.timer_label.pack(pady=8)
 
         # 4 mốc thời gian chọn nhanh
@@ -46,10 +40,10 @@ class TimeoraApp:
         for m in PRESETS:
             tk.Button(
                 preset_row, text=f"{m}p", width=5, font=("Segoe UI", 10, "bold"),
-                bg=BTN, fg=FG, relief="flat", pady=4, command=lambda x=m: self.set_time(x)
+                bg=BTN, fg=FG, relief="flat", pady=4, command=lambda x=m: self.timer.set_minutes(x)
             ).pack(side="left", padx=4)
 
-        # Tùy chỉnh thời gian
+        # Nhập thời gian tùy chỉnh
         custom_row = tk.Frame(self.root, bg=BG)
         custom_row.pack(pady=10)
         tk.Label(custom_row, text="Tùy chỉnh (phút):", font=("Segoe UI", 10), bg=BG, fg=FG).pack(side="left")
@@ -62,73 +56,35 @@ class TimeoraApp:
         ctrl_row = tk.Frame(self.root, bg=BG)
         ctrl_row.pack(pady=14)
         for text, color, fg, cmd in (
-            ("Bắt đầu", "#22C55E", "#052E16", self.start),
-            ("Tạm dừng", "#F59E0B", "#451A03", self.pause),
-            ("Đặt lại", "#EF4444", FG, self.reset),
+            ("Bắt đầu", "#22C55E", "#052E16", self.timer.start),
+            ("Tạm dừng", "#F59E0B", "#451A03", self.timer.pause),
+            ("Đặt lại", "#EF4444", FG, self.timer.reset),
         ):
             tk.Button(
                 ctrl_row, text=text, width=9, bg=color, fg=fg,
                 font=("Segoe UI", 10, "bold"), relief="flat", pady=5, command=cmd
             ).pack(side="left", padx=4)
 
-        # Bộ đếm số phiên hoàn thành
+        # Hiển thị số phiên hoàn thành
         self.session_label = tk.Label(self.root, text="Hoàn thành: 0 phiên (0 phút)", font=("Segoe UI", 10), bg=BG, fg="#CBD5E1")
         self.session_label.pack(pady=(6, 0))
-
-    # ---------- 2. TÙY CHỈNH THỜI GIAN ----------
-    def set_time(self, minutes: int):
-        self.minutes = minutes
-        self.reset()
 
     def apply_custom(self):
         value = self.custom_entry.get().strip()
         if not value.isdigit() or not (1 <= int(value) <= 180):
             messagebox.showwarning("Lỗi", "Nhập số nguyên từ 1 đến 180 phút.")
             return
-        self.set_time(int(value))
+        self.timer.set_minutes(int(value))
         self.custom_entry.delete(0, tk.END)
 
-    # ---------- 3. START / PAUSE / RESET & ĐẾM NGƯỢC ----------
-    def start(self):
-        if not self.running:
-            self.running = True
-            self.timer_id = self.root.after(1000, self.countdown)
+    def update_time(self, text: str):
+        self.timer_label.config(text=text)
 
-    def pause(self):
-        self.running = False
-        if self.timer_id:
-            self.root.after_cancel(self.timer_id)
-            self.timer_id = None
-
-    def reset(self):
-        self.pause()
-        self.seconds_left = self.minutes * 60
-        self.update_display()
-
-    def countdown(self):
-        if not self.running:
-            return
-        self.seconds_left -= 1
-        self.update_display()
-        if self.seconds_left > 0:
-            self.timer_id = self.root.after(1000, self.countdown)
-        else:
-            self.complete_session()
-
-    def update_display(self):
-        mins, secs = divmod(self.seconds_left, 60)
-        self.timer_label.config(text=f"{mins:02d}:{secs:02d}")
-
-    # ---------- 4. HOÀN THÀNH PHIÊN & ÂM THANH ----------
-    def complete_session(self):
-        self.running = False
-        self.timer_id = None
-        self.sessions += 1
-        self.total_minutes += self.minutes
-        self.session_label.config(text=f"Hoàn thành: {self.sessions} phiên ({self.total_minutes} phút)")
-        winsound.Beep(1000, 500) if winsound else self.root.bell()
-        messagebox.showinfo("Hoàn thành!", f"Bạn đã hoàn thành phiên {self.minutes} phút.")
-        self.reset()
+    def on_session_done(self):
+        self.session_label.config(text=f"Hoàn thành: {self.timer.sessions} phiên ({self.timer.total_minutes} phút)")
+        sound.play_done_sound(self.root)
+        messagebox.showinfo("Hoàn thành!", f"Bạn đã hoàn thành phiên {self.timer.minutes} phút.")
+        self.timer.reset()
 
 
 if __name__ == "__main__":

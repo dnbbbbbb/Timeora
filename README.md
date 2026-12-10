@@ -4,7 +4,7 @@
 ![Tkinter](https://img.shields.io/badge/GUI-Tkinter-2C5282?style=for-the-badge)
 ![Dependencies](https://img.shields.io/badge/Dependencies-None-22C55E?style=for-the-badge)
 
-> **Timeora** là ứng dụng desktop đếm ngược thời gian tập trung tối giản viết bằng Python & Tkinter — **không cần cài thêm thư viện ngoài**, không cần cơ sở dữ liệu, chạy trực tiếp ngay sau khi tải về.
+> **Timeora** là ứng dụng desktop đếm ngược thời gian tập trung tối giản viết bằng Python & Tkinter — tách rõ từng chức năng theo module, **không cần cài thư viện ngoài**, không cần cơ sở dữ liệu.
 
 ---
 
@@ -22,9 +22,9 @@
 
 ## 🎯 Tổng quan
 
-**Timeora** được xây dựng hoàn toàn bằng thư viện chuẩn của Python (`tkinter`, `ctypes`, `winsound`) với mục tiêu gọn nhẹ, dễ đọc và dễ trình bày:
-- Hiển thị sắc nét trên màn hình Windows độ phân giải cao (hỗ trợ HiDPI).
-- Toàn bộ mã nguồn nằm gọn trong một file `main.py` duy nhất, chia thành 4 phần rõ ràng.
+**Timeora** được xây dựng hoàn toàn bằng thư viện chuẩn của Python (`tkinter`, `ctypes`, `winsound`) và tách gọn thành **3 module độc lập** (Giao diện – Logic đồng hồ – Âm thanh), giúp mã nguồn ngắn gọn, dễ đọc và dễ thuyết trình từng tính năng:
+- Hỗ trợ **HiDPI** hiển thị sắc nét trên Windows.
+- Không sinh thư mục tạm `__pycache__` khi chạy.
 
 ---
 
@@ -43,7 +43,9 @@
 ```text
 Timeora/
 │
-├── main.py        # Toàn bộ giao diện Tkinter và logic ứng dụng
+├── main.py        # Giao diện Tkinter (hiển thị & nhận thao tác người dùng)
+├── timer.py       # Logic đồng hồ (chọn thời gian, Start/Pause/Reset, đếm ngược, đếm phiên)
+├── sound.py       # Tính năng phát âm thanh thông báo khi hết giờ
 ├── .gitignore     # Bỏ qua file tạm khi đẩy lên GitHub
 └── README.md      # Tài liệu giới thiệu & hướng dẫn sử dụng
 ```
@@ -52,15 +54,14 @@ Timeora/
 
 ## 🗺️ Bản đồ chức năng trong mã nguồn
 
-| Chức năng | Vị trí trong `main.py` |
-| :--- | :--- |
-| Tối ưu độ nét HiDPI trên Windows | `SetProcessDpiAwareness(1)` (đầu file) |
-| Xây dựng giao diện chính | `TimeoraApp.build_ui()` |
-| 4 mốc thời gian có sẵn (`15`, `25`, `45`, `60` phút) | `PRESETS`, `TimeoraApp.set_time()` |
-| Nhập thời gian tùy chỉnh (`1–180` phút) | `TimeoraApp.apply_custom()` |
-| Điều khiển Start / Pause / Reset | `start()`, `pause()`, `reset()` |
-| Vòng lặp đếm ngược từng giây | `countdown()`, `update_display()` |
-| Đếm số phiên & phát âm thanh khi hoàn thành | `complete_session()` |
+| Chức năng | File | Vị trí (Hàm / Biến) |
+| :--- | :--- | :--- |
+| Giao diện chính, nút bấm & bật HiDPI | `main.py` | `TimeoraApp.build_ui()`, `SetProcessDpiAwareness(1)` |
+| Kiểm tra & áp dụng thời gian tự nhập (`1–180` phút) | `main.py` | `TimeoraApp.apply_custom()` |
+| 4 mốc thời gian chọn nhanh (`15`, `25`, `45`, `60` phút) | `timer.py` | `PRESETS`, `FocusTimer.set_minutes()` |
+| Điều khiển Start / Pause / Reset | `timer.py` | `start()`, `pause()`, `reset()` |
+| Đếm ngược từng giây & đếm số phiên hoàn thành | `timer.py` | `FocusTimer._countdown()`, `sessions`, `total_minutes` |
+| Phát âm thanh thông báo khi hết giờ | `sound.py` | `play_done_sound()` |
 
 ---
 
