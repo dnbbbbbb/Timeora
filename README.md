@@ -7,7 +7,7 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-0EA5E9?style=for-the-badge)
 ![Dependencies](https://img.shields.io/badge/Dependencies-None-22C55E?style=for-the-badge)
 
-**Timeora** là ứng dụng desktop đếm ngược thời gian tập trung theo phương pháp Pomodoro viết bằng Python & Tkinter — tách rõ từng chức năng theo module, **không cần cài thư viện ngoài**, hỗ trợ chạy trực tiếp bằng file `.exe` trên Windows (không cần cài Python) và chạy mượt trên macOS.
+**Timeora** là ứng dụng desktop đếm ngược thời gian tập trung theo phương pháp Pomodoro viết bằng Python & Tkinter — tách rõ từng chức năng theo module, **không cần cài thư viện ngoài**, hỗ trợ chạy trực tiếp bằng file `.exe` trên Windows (không cần cài Python) và chạy tốt trên macOS.
 
 ---
 
@@ -67,7 +67,6 @@
 **Timeora** được xây dựng hoàn toàn bằng thư viện chuẩn của Python (`tkinter`, `ctypes`, `winsound`, `subprocess`, `webbrowser`) và tách gọn thành **3 module độc lập** (Giao diện – Logic đồng hồ – Âm thanh):
 - **Dễ dùng cho mọi người:** Đóng gói sẵn file độc lập `release/Timeora.exe` (~12.5 MB) cho Windows — nhấp đúp là chạy ngay, không cần cài Python.
 - **Tương thích đa nền tảng:** Hỗ trợ HiDPI sắc nét trên Windows; tự động tối ưu font chữ, nút bấm và âm thanh (`afplay`) trên macOS.
-- **Mã nguồn gọn, sạch:** Giữ nguyên toàn bộ mã nguồn Python tường minh trên GitHub và không sinh thư mục tạm `__pycache__`.
 
 ---
 
