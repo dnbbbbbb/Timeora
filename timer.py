@@ -48,6 +48,13 @@ class FocusTimer:
             self.timer_id = None
         self.on_update()
 
+    def toggle_pause(self):
+        """Tạm dừng khi đang chạy, hoặc hủy dừng để chạy tiếp khi đang tạm dừng."""
+        if self.state == "running":
+            self.pause()
+        elif self.state == "paused":
+            self.start()
+
     def reset(self):
         """Đưa đồng hồ về trạng thái sẵn sàng ở mốc thời gian đang chọn."""
         self.running = False
