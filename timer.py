@@ -9,9 +9,7 @@ def format_duration(total_seconds: int) -> str:
     mins, secs = divmod(total_seconds, 60)
     if mins and secs:
         return f"{mins} phút {secs} giây"
-    if mins:
-        return f"{mins} phút"
-    return f"{secs} giây"
+    return f"{mins} phút" if mins else f"{secs} giây"
 
 
 class FocusTimer:
@@ -24,37 +22,36 @@ class FocusTimer:
         self.state = "ready"
         self.duration_seconds = 25 * 60
         self.seconds_left = self.duration_seconds
-        self.running = False
         self.timer_id = None
         self.sessions = 0
         self.total_seconds = 0
 
+    def _cancel_timer(self):
+        if self.timer_id:
+            self.root.after_cancel(self.timer_id)
+            self.timer_id = None
+
     def set_mode(self, mode: str, duration_seconds=None):
         self.mode = mode
-        if duration_seconds is not None:
-            self.duration_seconds = duration_seconds
-        else:
-            self.duration_seconds = (BREAK_MINUTES if mode == "break" else 25) * 60
+        default_sec = (BREAK_MINUTES if mode == "break" else 25) * 60
+        self.duration_seconds = default_sec if duration_seconds is None else duration_seconds
         self.reset()
 
     def set_minutes(self, minutes: int):
         self.set_mode("focus", minutes * 60)
 
     def start(self):
-        if not self.running:
-            self.running = True
-            self.state = "running"
-            self.on_update()
-            self.timer_id = self.root.after(1000, self._countdown)
+        if self.state == "running":
+            return
+        self.state = "running"
+        self.on_update()
+        self.timer_id = self.root.after(1000, self._countdown)
 
     def pause(self):
-        if not self.running:
+        if self.state != "running":
             return
-        self.running = False
+        self._cancel_timer()
         self.state = "paused"
-        if self.timer_id:
-            self.root.after_cancel(self.timer_id)
-            self.timer_id = None
         self.on_update()
 
     def toggle_pause(self):
@@ -64,29 +61,26 @@ class FocusTimer:
             self.start()
 
     def reset(self):
-        self.running = False
-        if self.timer_id:
-            self.root.after_cancel(self.timer_id)
-            self.timer_id = None
+        self._cancel_timer()
         self.state = "ready"
         self.seconds_left = self.duration_seconds
         self.on_update()
 
     def _countdown(self):
-        if not self.running:
+        if self.state != "running":
             return
         self.seconds_left -= 1
         self.on_update()
 
         if self.seconds_left > 0:
             self.timer_id = self.root.after(1000, self._countdown)
-        else:
-            self.running = False
-            self.timer_id = None
-            if self.mode == "focus":
-                self.sessions += 1
-                self.total_seconds += self.duration_seconds
-            self.on_finish()
+            return
+
+        self.timer_id = None
+        if self.mode == "focus":
+            self.sessions += 1
+            self.total_seconds += self.duration_seconds
+        self.on_finish()
 
     def format_time(self) -> str:
         mins, secs = divmod(self.seconds_left, 60)

@@ -1,29 +1,29 @@
-# ⏱️ Timeora — Focus Timer
+# ⏱️ Timeora — Focus Timer (Windows)
 
 > *Focus better. Achieve more.*
 
 ![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Tkinter](https://img.shields.io/badge/GUI-Tkinter-2C5282?style=for-the-badge)
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-0EA5E9?style=for-the-badge)
+![Platform](https://img.shields.io/badge/Platform-Windows-0EA5E9?style=for-the-badge)
 ![Dependencies](https://img.shields.io/badge/Dependencies-None-22C55E?style=for-the-badge)
 
-**Timeora** là ứng dụng desktop đếm ngược thời gian tập trung theo phương pháp Pomodoro viết bằng Python & Tkinter — tách rõ từng chức năng theo module, **không cần cài thư viện ngoài**, hỗ trợ chạy trực tiếp bằng file `.exe` trên Windows (không cần cài Python) và chạy mượt trên macOS / Linux.
+**Timeora** là ứng dụng desktop đếm ngược thời gian tập trung theo phương pháp Pomodoro cho **Windows**, viết bằng Python & Tkinter — tách rõ chức năng theo 3 module gọn nhẹ, **không cần cài thư viện ngoài**, hỗ trợ chạy ngay bằng file `Timeora.exe` (không cần cài Python).
 
 ---
 
 ## 📖 Mục lục
 
-- [⏱️ Timeora — Focus Timer](#️-timeora--focus-timer)
+- [⏱️ Timeora — Focus Timer (Windows)](#️-timeora--focus-timer-windows)
   - [📖 Mục lục](#-mục-lục)
   - [📸 Hình ảnh \& Video demo](#-hình-ảnh--video-demo)
   - [🎯 Tổng quan](#-tổng-quan)
   - [✨ Tính năng](#-tính-năng)
   - [📂 Cấu trúc dự án](#-cấu-trúc-dự-án)
   - [🗺️ Bản đồ chức năng trong mã nguồn](#️-bản-đồ-chức-năng-trong-mã-nguồn)
-  - [⚡ Cách tải \& chạy nhanh](#-cách-tải--chạy-nhanh)
-    - [🪟 Cách 1: Dành cho người dùng Windows (Không cần cài Python)](#-cách-1-dành-cho-người-dùng-windows-không-cần-cài-python)
-    - [🍎 Cách 2: Dành cho người dùng macOS / Linux (hoặc chạy từ mã nguồn)](#-cách-2-dành-cho-người-dùng-macos--linux-hoặc-chạy-từ-mã-nguồn)
-  - [📦 Đóng gói lại ứng dụng](#-đóng-gói-lại-ứng-dụng)
+  - [⚡ Cách tải \& chạy nhanh trên Windows](#-cách-tải--chạy-nhanh-trên-windows)
+    - [🪟 Cách 1: Chạy trực tiếp file `.exe` (Không cần cài Python)](#-cách-1-chạy-trực-tiếp-file-exe-không-cần-cài-python)
+    - [🐍 Cách 2: Chạy từ mã nguồn Python](#-cách-2-chạy-từ-mã-nguồn-python)
+  - [📦 Đóng gói lại file `.exe`](#-đóng-gói-lại-file-exe)
   - [🛠️ Khắc phục lỗi thường gặp](#️-khắc-phục-lỗi-thường-gặp)
     - [Lỗi: `Python was not found; run without arguments to install from the Microsoft Store...`](#lỗi-python-was-not-found-run-without-arguments-to-install-from-the-microsoft-store)
   - [🚀 Hướng dẫn sử dụng](#-hướng-dẫn-sử-dụng)
@@ -66,9 +66,10 @@
 
 ## 🎯 Tổng quan
 
-**Timeora** được xây dựng hoàn toàn bằng thư viện chuẩn của Python (`tkinter`, `ctypes`, `winsound`, `subprocess`, `webbrowser`) và tách gọn thành **3 module độc lập** (Giao diện – Logic đồng hồ – Âm thanh):
-- **Dễ dùng cho mọi người:** Đóng gói sẵn file độc lập `release/Timeora.exe` (~12.5 MB) cho Windows — nhấp đúp là chạy ngay, không cần cài Python.
-- **Tương thích đa nền tảng:** Hỗ trợ HiDPI sắc nét trên Windows; tự động tối ưu font chữ, nút bấm và âm thanh (`afplay`) trên macOS.
+**Timeora** được viết hoàn toàn bằng thư viện chuẩn của Python dành cho Windows (`tkinter`, `ctypes`, `winsound`, `webbrowser`) và tách gọn thành **3 module độc lập** (Giao diện – Logic đồng hồ – Âm thanh):
+- **Mở lên dùng ngay:** Đóng gói sẵn bản độc lập `release/Timeora.exe` (~12.5 MB) cho Windows — nhấp đúp là chạy, không cần cài Python.
+- **Tối ưu hiển thị Windows:** Bật HiDPI (`SetProcessDpiAwareness(1)`), dùng font chuẩn `Segoe UI` / `Consolas` và chuông báo hệ thống qua `winsound`.
+- **Tài liệu mã nguồn đầy đủ:** Xem giải thích chi tiết kiến trúc, máy trạng thái và từng dòng code tại **[CODE_DETAIL.md](CODE_DETAIL.md)**.
 
 ---
 
@@ -86,7 +87,7 @@
   - 🔴 **Đỏ dịu:** Khi còn `≤ 5 phút cuối` (hoặc `≤ 20%` với phiên ngắn dưới 25 phút).
 - **Phím tắt bàn phím:** `Space` (Bắt đầu / Tạm dừng / Hủy dừng) và `R` (Đặt lại).
 - **Đếm số phiên hoàn thành:** Tự động cộng dồn số phiên và tổng thời gian tập trung (hiển thị chính xác đến phút/giây).
-- **Âm thanh thông báo & Ghim cửa sổ:** Có tùy chọn `🔊 Âm thanh` (hỗ trợ Windows `winsound`, macOS `afplay`, Linux `bell`) và `📌 Ghim cửa sổ` (Always on Top).
+- **Âm thanh thông báo & Ghim cửa sổ:** Có tùy chọn `🔊 Âm thanh` (`winsound.Beep`) và `📌 Ghim cửa sổ` (Always on Top).
 
 ---
 
@@ -95,9 +96,10 @@
 ```text
 Timeora/
 │
-├── main.py                # Giao diện Tkinter, icon, khóa/mờ nút theo trạng thái & HiDPI
+├── main.py                # Giao diện Tkinter, phím tắt, khóa/mờ nút theo trạng thái & HiDPI Windows
 ├── timer.py               # Logic đồng hồ: Focus/Break, đổi màu, Start/Pause/Hủy dừng/Reset & đếm phiên
-├── sound.py               # Phát âm thanh thông báo đa nền tảng (Windows / macOS / Linux)
+├── sound.py               # Phát chuông thông báo trên Windows bằng winsound
+├── CODE_DETAIL.md         # Tài liệu giải thích chi tiết từng chức năng và từng dòng code
 ├── assets/                # Ảnh chụp minh họa và video demo
 │   ├── Timeora_Demo.mp4   # Video demo & hướng dẫn sử dụng (1 phút 30 giây, kèm thuyết minh & SFX)
 │   ├── preview.png        # Tổng quan (Sẵn sàng)
@@ -114,35 +116,37 @@ Timeora/
 
 ## 🗺️ Bản đồ chức năng trong mã nguồn
 
+> 📘 Để xem giải thích cặn kẽ từng dòng lệnh, sơ đồ luồng và máy trạng thái, mở **[CODE_DETAIL.md](CODE_DETAIL.md)**.
+
 | Chức năng | File | Vị trí (Hàm / Biến) |
 | :--- | :--- | :--- |
-| Giao diện chính, icon, HiDPI, Slogan & Credit | `main.py` | `TimeoraApp.build_ui()`, `make_button()` |
+| Giao diện chính, HiDPI Windows, Slogan & Credit | `main.py` | `TimeoraApp.build_ui()`, `make_button()`, `make_entry()`, `make_checkbox()` |
 | Khóa/mờ nút không liên quan & đổi `Tạm dừng` ↔ `Hủy dừng` | `main.py` | `set_btn_state()`, `update_display()` |
 | Chuyển chế độ Tập trung / Nghỉ ngắn (Pomodoro) | `timer.py` | `FocusTimer.set_mode()` |
 | 4 mốc thời gian chọn nhanh (`15`, `25`, `45`, `60` phút) | `timer.py` | `PRESETS`, `FocusTimer.set_minutes()` |
 | Tùy chỉnh thời gian nhập tay theo phút & giây (`1 giây – 180 phút`) | `main.py`, `timer.py` | `min_entry`, `sec_entry`, `apply_custom()`, `MAX_SECONDS` |
 | Đổi màu đồng hồ (Trắng → Vàng → Đỏ dịu) | `timer.py`, `main.py` | `FocusTimer.get_time_color()`, `update_display()` |
 | Trạng thái Sẵn sàng / Đang chạy / Paused | `timer.py`, `main.py` | `self.state`, `STATUS_STYLES`, `self.status_label` |
-| Điều khiển Start / Pause / Hủy dừng / Reset | `timer.py` | `start()`, `pause()`, `toggle_pause()`, `reset()` |
+| Điều khiển Start / Pause / Hủy dừng / Reset | `timer.py` | `start()`, `pause()`, `toggle_pause()`, `reset()`, `_cancel_timer()` |
 | Phím tắt bàn phím (`Space`, `R`) | `main.py` | `TimeoraApp.on_key()` |
 | Đếm số phiên & tổng thời gian tập trung (chỉ tính phiên Tập trung) | `timer.py` | `sessions`, `total_seconds`, `format_duration()`, `_countdown()` |
 | Ghim cửa sổ luôn nổi trên cùng (Always on Top) | `main.py` | `self.topmost`, `attributes("-topmost", ...)` |
-| Âm thanh thông báo đa nền tảng & bật/tắt tiếng | `sound.py`, `main.py` | `play_done_sound()`, `self.sound_enabled` |
+| Âm thanh thông báo Windows & bật/tắt tiếng | `sound.py`, `main.py` | `play_done_sound()`, `self.sound_enabled` |
 
 ---
 
-## ⚡ Cách tải & chạy nhanh
+## ⚡ Cách tải & chạy nhanh trên Windows
 
-### 🪟 Cách 1: Dành cho người dùng Windows (Không cần cài Python)
+### 🪟 Cách 1: Chạy trực tiếp file `.exe` (Không cần cài Python)
 
 1. Mở thư mục `release/` trên GitHub và tải file **[Timeora.exe](release/Timeora.exe)** về máy (nhấn nút **Download raw file**).
 2. **Nhấp đúp vào `Timeora.exe`** để sử dụng ngay — không cần cài đặt gì thêm.
 
 > *(Nếu Windows SmartScreen hiện cảnh báo lần đầu do app tự đóng gói chưa ký chứng chỉ số, nhấn **More info → Run anyway**.)*
 
-### 🍎 Cách 2: Dành cho người dùng macOS / Linux (hoặc chạy từ mã nguồn)
+### 🐍 Cách 2: Chạy từ mã nguồn Python
 
-macOS không chạy trực tiếp file `.exe` của Windows, bạn chạy trực tiếp từ mã nguồn Python (không cần `pip install` bất kỳ thư viện nào):
+Không cần `pip install` bất kỳ thư viện ngoài nào:
 
 ```bash
 # 1. Clone dự án về máy
@@ -150,27 +154,19 @@ git clone https://github.com/dnbbbbbb/Timeora.git
 cd Timeora
 
 # 2. Chạy ứng dụng
-python3 main.py
+python main.py
 ```
-
-> **Lưu ý cho macOS:** Nếu máy báo thiếu `tkinter`, cài bản Python chính thức từ [python.org/downloads/macos](https://www.python.org/downloads/macos/) hoặc chạy `brew install python-tk`.
 
 ---
 
-## 📦 Đóng gói lại ứng dụng
+## 📦 Đóng gói lại file `.exe`
 
-Nếu bạn chỉnh sửa mã nguồn và muốn đóng gói lại file thực thi độc lập:
+Nếu bạn chỉnh sửa mã nguồn và muốn đóng gói lại file thực thi độc lập `release/Timeora.exe` trên Windows:
 
-- **Trên Windows (tạo `release/Timeora.exe`):**
-  ```bash
-  pip install pyinstaller
-  pyinstaller --onefile --windowed --clean --name Timeora --distpath release main.py
-  ```
-- **Trên macOS (tạo `release/Timeora.app`):**
-  ```bash
-  pip3 install pyinstaller
-  pyinstaller --windowed --clean --name Timeora --distpath release main.py
-  ```
+```bash
+pip install pyinstaller
+pyinstaller --onefile --windowed --clean --name Timeora --distpath release main.py
+```
 
 ---
 
