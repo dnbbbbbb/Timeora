@@ -1,8 +1,6 @@
-"""main.py - Giao diện chính (Tkinter) của ứng dụng Timeora (Windows & macOS)."""
-
 import sys
 
-sys.dont_write_bytecode = True  # Không tạo thư mục __pycache__ khi import module
+sys.dont_write_bytecode = True
 
 import ctypes
 import tkinter as tk
@@ -10,12 +8,12 @@ import webbrowser
 from tkinter import messagebox
 
 try:
-    ctypes.windll.shcore.SetProcessDpiAwareness(1)  # Bật HiDPI giúp giao diện sắc nét trên Windows
+    ctypes.windll.shcore.SetProcessDpiAwareness(1)
 except Exception:
     pass
 
 import sound
-from timer import BREAK_MINUTES, PRESETS, FocusTimer
+from timer import BREAK_MINUTES, MAX_SECONDS, PRESETS, FocusTimer, format_duration
 
 IS_MAC = sys.platform == "darwin"
 FONT = "Helvetica" if IS_MAC else "Segoe UI"
@@ -44,16 +42,14 @@ class TimeoraApp:
 
         self.build_ui()
         self.update_display()
-        self.root.bind("<Key>", self.on_key)  # Phím tắt Space / R
+        self.root.bind("<Key>", self.on_key)
 
-    # ---------- 1. XÂY DỰNG GIAO DIỆN ----------
     def make_button(self, parent, text, bg, fg, cmd, **kw):
-        """Tạo nút bấm tương thích tốt trên cả Windows và macOS."""
+        # macOS buttons don't tint bg reliably, use highlightbackground instead
         opts = {"highlightbackground": BG, "fg": "#0F172A"} if IS_MAC else {"bg": bg, "fg": fg}
         return tk.Button(parent, text=text, relief="flat", command=cmd, **opts, **kw)
 
     def set_btn_state(self, btn, enabled: bool, bg: str, fg: str):
-        """Bật hoặc làm mờ nút bấm theo trạng thái hiện tại."""
         btn.config(state="normal" if enabled else "disabled")
         if not IS_MAC:
             btn.config(bg=bg if enabled else DISABLED_BG, fg=fg if enabled else DISABLED_FG)
@@ -62,7 +58,6 @@ class TimeoraApp:
         tk.Label(self.root, text="TIMEORA", font=(FONT, 20, "bold"), bg=BG, fg=ACCENT).pack(pady=(0, 2))
         tk.Label(self.root, text="Focus better. Achieve more.", font=(FONT, 9, "italic"), bg=BG, fg="#94A3B8").pack(pady=(0, 10))
 
-        # Chế độ Tập trung / Nghỉ ngắn (Pomodoro)
         mode_row = tk.Frame(self.root, bg=BG)
         mode_row.pack(pady=(0, 6))
         self.btn_focus = self.make_button(
@@ -76,13 +71,11 @@ class TimeoraApp:
         )
         self.btn_break.pack(side="left", padx=4)
 
-        # Đồng hồ đếm ngược & trạng thái (Đang chạy / Tạm dừng / Sẵn sàng)
         self.timer_label = tk.Label(self.root, text="25:00", font=(MONO, 52, "bold"), bg=BG, fg=FG)
         self.timer_label.pack(pady=(6, 0))
         self.status_label = tk.Label(self.root, text="", font=(FONT, 10, "bold"), bg=BG)
         self.status_label.pack(pady=(0, 8))
 
-        # 4 mốc thời gian chọn nhanh
         preset_row = tk.Frame(self.root, bg=BG)
         preset_row.pack(pady=6)
         for m in PRESETS:
@@ -93,20 +86,31 @@ class TimeoraApp:
             btn.pack(side="left", padx=4)
             self.preset_buttons.append(btn)
 
-        # Nhập thời gian tùy chỉnh
         custom_row = tk.Frame(self.root, bg=BG)
         custom_row.pack(pady=8)
-        tk.Label(custom_row, text="Tùy chỉnh (phút):", font=(FONT, 10), bg=BG, fg=FG).pack(side="left")
-        self.custom_entry = tk.Entry(
-            custom_row, width=6, font=(FONT, 10), justify="center",
+        tk.Label(custom_row, text="Tùy chỉnh:", font=(FONT, 10), bg=BG, fg=FG).pack(side="left")
+
+        self.min_entry = tk.Entry(
+            custom_row, width=4, font=(FONT, 10), justify="center",
             disabledbackground=DISABLED_BG, disabledforeground=DISABLED_FG
         )
-        self.custom_entry.pack(side="left", padx=6)
-        self.custom_entry.bind("<Return>", lambda _: self.apply_custom())
-        self.btn_apply = self.make_button(custom_row, "✓ Đặt", BTN, FG, self.apply_custom, font=(FONT, 9, "bold"), padx=10, pady=2)
-        self.btn_apply.pack(side="left")
+        self.min_entry.pack(side="left", padx=(6, 2))
+        tk.Label(custom_row, text="p", font=(FONT, 10), bg=BG, fg="#94A3B8").pack(side="left")
 
-        # 3 nút điều khiển có icon: Bắt đầu / Tạm dừng (Hủy dừng) / Đặt lại
+        self.sec_entry = tk.Entry(
+            custom_row, width=3, font=(FONT, 10), justify="center",
+            disabledbackground=DISABLED_BG, disabledforeground=DISABLED_FG
+        )
+        self.sec_entry.pack(side="left", padx=(6, 2))
+        tk.Label(custom_row, text="s", font=(FONT, 10), bg=BG, fg="#94A3B8").pack(side="left")
+
+        self.min_entry.bind("<Return>", lambda _: self.apply_custom())
+        self.sec_entry.bind("<Return>", lambda _: self.apply_custom())
+        self.btn_apply = self.make_button(
+            custom_row, "✓ Đặt", BTN, FG, self.apply_custom, font=(FONT, 9, "bold"), padx=10, pady=2
+        )
+        self.btn_apply.pack(side="left", padx=(8, 0))
+
         ctrl_row = tk.Frame(self.root, bg=BG)
         ctrl_row.pack(pady=12)
         self.btn_start = self.make_button(
@@ -125,11 +129,9 @@ class TimeoraApp:
         )
         self.btn_reset.pack(side="left", padx=4)
 
-        # Bộ đếm số phiên hoàn thành
         self.session_label = tk.Label(self.root, text="Hoàn thành: 0 phiên (0 phút)", font=(FONT, 10), bg=BG, fg="#CBD5E1")
         self.session_label.pack(pady=(4, 8))
 
-        # Tùy chọn: Bật/tắt âm thanh & Ghim cửa sổ luôn trên cùng
         opt_row = tk.Frame(self.root, bg=BG)
         opt_row.pack()
         tk.Checkbutton(
@@ -144,7 +146,6 @@ class TimeoraApp:
 
         tk.Label(self.root, text="Phím tắt: Space (Chạy/Dừng) • R (Đặt lại)", font=(FONT, 8), bg=BG, fg="#94A3B8").pack(pady=(6, 4))
 
-        # Credit tác giả (bấm để mở trang GitHub)
         credit = tk.Label(
             self.root, text="Contact / GitHub: dnbbbbbb", font=(FONT, 8, "underline"),
             bg=BG, fg="#64748B", cursor="hand2"
@@ -152,20 +153,31 @@ class TimeoraApp:
         credit.pack()
         credit.bind("<Button-1>", lambda _: webbrowser.open("https://github.com/dnbbbbbb"))
 
-    # ---------- 2. XỬ LÝ TƯƠNG TÁC & ĐỒNG BỘ TRẠNG THÁI NÚT ----------
     def apply_custom(self):
         if self.timer.state != "ready":
             return
-        value = self.custom_entry.get().strip()
-        if not value.isdigit() or not (1 <= int(value) <= 180):
-            messagebox.showwarning("Lỗi", "Nhập số nguyên từ 1 đến 180 phút.")
+        raw_min = self.min_entry.get().strip()
+        raw_sec = self.sec_entry.get().strip()
+        if not raw_min and not raw_sec:
+            messagebox.showwarning("Lỗi", "Nhập số phút hoặc giây để đặt thời gian.")
             return
-        self.timer.set_minutes(int(value))
-        self.custom_entry.delete(0, tk.END)
+        if (raw_min and not raw_min.isdigit()) or (raw_sec and not raw_sec.isdigit()):
+            messagebox.showwarning("Lỗi", "Chỉ nhập số nguyên không âm.")
+            return
+
+        mins = int(raw_min) if raw_min else 0
+        secs = int(raw_sec) if raw_sec else 0
+        total = mins * 60 + secs
+        if total < 1 or total > MAX_SECONDS:
+            messagebox.showwarning("Lỗi", "Thời gian cần nằm trong khoảng 1 giây đến 180 phút.")
+            return
+
+        self.timer.set_mode("focus", total)
+        self.min_entry.delete(0, tk.END)
+        self.sec_entry.delete(0, tk.END)
         self.root.focus()
 
     def on_key(self, event):
-        """Phím tắt: Space để Bắt đầu/Tạm dừng/Hủy dừng, R để Đặt lại."""
         if isinstance(event.widget, tk.Entry):
             return
         if event.keysym == "space":
@@ -174,25 +186,24 @@ class TimeoraApp:
             self.timer.reset()
 
     def update_display(self):
-        """Cập nhật đồng hồ, màu sắc, dòng trạng thái và bật/mờ các nút tương ứng."""
         state = self.timer.state
         is_ready = state == "ready"
         is_focus = self.timer.mode == "focus"
 
-        # 1. Cập nhật đồng hồ & trạng thái
         self.timer_label.config(text=self.timer.format_time(), fg=self.timer.get_time_color())
         status_text, status_color = STATUS_STYLES[state]
         self.status_label.config(text=status_text, fg=status_color)
 
-        # 2. Khóa/mờ phần chọn chế độ & thời gian khi phiên đang chạy hoặc đang tạm dừng
         self.set_btn_state(self.btn_focus, is_ready, ACCENT if is_focus else BTN, BG if is_focus else FG)
         self.set_btn_state(self.btn_break, is_ready, BTN if is_focus else "#22C55E", FG if is_focus else "#052E16")
         for btn in self.preset_buttons:
             self.set_btn_state(btn, is_ready, BTN, FG)
-        self.custom_entry.config(state="normal" if is_ready else "disabled")
+
+        entry_state = "normal" if is_ready else "disabled"
+        self.min_entry.config(state=entry_state)
+        self.sec_entry.config(state=entry_state)
         self.set_btn_state(self.btn_apply, is_ready, BTN, FG)
 
-        # 3. Cập nhật 3 nút điều khiển: Bắt đầu / Tạm dừng <-> Hủy dừng / Đặt lại
         self.set_btn_state(self.btn_start, is_ready, "#22C55E", "#052E16")
         if state == "paused":
             self.btn_pause.config(text="▶ Hủy dừng")
@@ -205,8 +216,10 @@ class TimeoraApp:
     def on_session_done(self):
         sound.play_done_sound(self.root, self.sound_enabled.get())
         if self.timer.mode == "focus":
-            self.session_label.config(text=f"Hoàn thành: {self.timer.sessions} phiên ({self.timer.total_minutes} phút)")
-            messagebox.showinfo("Hoàn thành!", f"Bạn đã hoàn thành phiên tập trung {self.timer.minutes} phút.")
+            total_text = format_duration(self.timer.total_seconds)
+            done_text = format_duration(self.timer.duration_seconds)
+            self.session_label.config(text=f"Hoàn thành: {self.timer.sessions} phiên ({total_text})")
+            messagebox.showinfo("Hoàn thành!", f"Bạn đã hoàn thành phiên tập trung {done_text}.")
         else:
             messagebox.showinfo("Hết giờ nghỉ!", "Sẵn sàng quay lại tập trung nhé.")
         self.timer.reset()
