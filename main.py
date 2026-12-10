@@ -17,6 +17,11 @@ import sound
 from timer import BREAK_MINUTES, PRESETS, FocusTimer
 
 BG, FG, ACCENT, BTN = "#1E1E2E", "#F8FAFC", "#38BDF8", "#334155"
+STATUS_STYLES = {
+    "ready": ("● Sẵn sàng", "#94A3B8"),
+    "running": ("▶ Đang chạy", "#22C55E"),
+    "paused": ("⏸ Tạm dừng (Paused)", "#F59E0B"),
+}
 
 
 class TimeoraApp:
@@ -28,10 +33,11 @@ class TimeoraApp:
 
         self.sound_enabled = tk.BooleanVar(value=True)
         self.topmost = tk.BooleanVar(value=False)
-        self.timer = FocusTimer(root, on_tick=self.update_time, on_finish=self.on_session_done)
+        self.timer = FocusTimer(root, on_update=self.update_display, on_finish=self.on_session_done)
 
         self.build_ui()
         self.update_mode_buttons()
+        self.update_display()
         self.root.bind("<Key>", self.on_key)  # Phím tắt Space / R
 
     # ---------- 1. XÂY DỰNG GIAO DIỆN ----------
@@ -40,7 +46,7 @@ class TimeoraApp:
 
         # Chế độ Tập trung / Nghỉ ngắn (Pomodoro)
         mode_row = tk.Frame(self.root, bg=BG)
-        mode_row.pack(pady=(0, 8))
+        mode_row.pack(pady=(0, 6))
         self.btn_focus = tk.Button(
             mode_row, text="Tập trung", width=11, font=("Segoe UI", 9, "bold"),
             relief="flat", pady=4, command=lambda: self.switch_mode("focus")
@@ -52,17 +58,11 @@ class TimeoraApp:
         )
         self.btn_break.pack(side="left", padx=4)
 
-        # Ô nhập mục tiêu phiên học hiện tại
-        task_row = tk.Frame(self.root, bg=BG)
-        task_row.pack(pady=(2, 6))
-        tk.Label(task_row, text="Mục tiêu:", font=("Segoe UI", 10), bg=BG, fg=FG).pack(side="left")
-        self.task_entry = tk.Entry(task_row, width=22, font=("Segoe UI", 10))
-        self.task_entry.pack(side="left", padx=6)
-        self.task_entry.bind("<Return>", lambda _: self.root.focus())
-
-        # Đồng hồ đếm ngược
-        self.timer_label = tk.Label(self.root, text=self.timer.format_time(), font=("Consolas", 52, "bold"), bg=BG, fg=FG)
-        self.timer_label.pack(pady=6)
+        # Đồng hồ đếm ngược & trạng thái (Đang chạy / Tạm dừng / Sẵn sàng)
+        self.timer_label = tk.Label(self.root, text="25:00", font=("Consolas", 52, "bold"), bg=BG, fg=FG)
+        self.timer_label.pack(pady=(6, 0))
+        self.status_label = tk.Label(self.root, text="", font=("Segoe UI", 10, "bold"), bg=BG)
+        self.status_label.pack(pady=(0, 8))
 
         # 4 mốc thời gian chọn nhanh
         preset_row = tk.Frame(self.root, bg=BG)
@@ -114,7 +114,7 @@ class TimeoraApp:
 
         tk.Label(self.root, text="Phím tắt: Space (Chạy/Dừng) • R (Đặt lại)", font=("Segoe UI", 8), bg=BG, fg="#94A3B8").pack(pady=(6, 0))
 
-    # ---------- 2. XỬ LÝ TƯƠNG TÁC & SỰ KIỆN ----------
+    # ---------- 2. XỬ LÝ TƯƠNG TÁC & CẬP NHẬT HIỂN THỊ ----------
     def switch_mode(self, mode: str):
         self.timer.set_mode(mode)
         self.update_mode_buttons()
@@ -138,7 +138,7 @@ class TimeoraApp:
         self.root.focus()
 
     def on_key(self, event):
-        """Phím tắt: Space để Start/Pause, R để Reset (bỏ qua khi đang gõ chữ trong ô nhập)."""
+        """Phím tắt: Space để Start/Pause, R để Reset (bỏ qua khi đang gõ trong ô nhập)."""
         if isinstance(event.widget, tk.Entry):
             return
         if event.keysym == "space":
@@ -146,16 +146,17 @@ class TimeoraApp:
         elif event.keysym.lower() == "r":
             self.timer.reset()
 
-    def update_time(self, text: str):
-        self.timer_label.config(text=text)
+    def update_display(self):
+        """Cập nhật số thời gian, màu sắc cảnh báo và trạng thái Chạy/Tạm dừng."""
+        self.timer_label.config(text=self.timer.format_time(), fg=self.timer.get_time_color())
+        text, color = STATUS_STYLES[self.timer.state]
+        self.status_label.config(text=text, fg=color)
 
     def on_session_done(self):
         sound.play_done_sound(self.root, self.sound_enabled.get())
         if self.timer.mode == "focus":
             self.session_label.config(text=f"Hoàn thành: {self.timer.sessions} phiên ({self.timer.total_minutes} phút)")
-            task = self.task_entry.get().strip()
-            msg = f"Hoàn thành phiên {self.timer.minutes} phút" + (f" — Mục tiêu: {task}" if task else "!")
-            messagebox.showinfo("Hoàn thành!", msg)
+            messagebox.showinfo("Hoàn thành!", f"Bạn đã hoàn thành phiên tập trung {self.timer.minutes} phút.")
         else:
             messagebox.showinfo("Hết giờ nghỉ!", "Sẵn sàng quay lại tập trung nhé.")
         self.timer.reset()

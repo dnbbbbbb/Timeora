@@ -33,7 +33,11 @@
 - **Chế độ Tập trung / Nghỉ ngắn (Pomodoro):** Chuyển nhanh giữa phiên tập trung và phiên nghỉ ngắn `5 phút` (chỉ cộng số phiên hoàn thành khi kết thúc phiên tập trung).
 - **4 mốc thời gian phổ biến có sẵn:** `15p`, `25p`, `45p` và `60p`.
 - **Tùy chỉnh thời gian linh hoạt:** Nhập số phút bất kỳ từ `1` đến `180` phút (có kiểm tra dữ liệu đầu vào).
-- **Mục tiêu phiên học:** Nhập tên công việc/môn học đang làm và hiển thị lại trong thông báo chúc mừng khi hoàn thành.
+- **Đổi màu đồng hồ theo thời gian còn lại:**
+  - ⚪ **Trắng:** Khi thời gian còn nhiều (`> 1/3` tổng thời gian).
+  - 🟡 **Vàng:** Khi còn `≤ 1/3` tổng thời gian.
+  - 🔴 **Đỏ dịu:** Khi còn `≤ 5 phút cuối` (hoặc `≤ 20%` đối với các phiên ngắn dưới 25 phút).
+- **Hiển thị trạng thái trực quan:** Hiện rõ biểu tượng và chữ trạng thái ngay dưới đồng hồ (`● Sẵn sàng`, `▶ Đang chạy`, `⏸ Tạm dừng (Paused)`).
 - **Điều khiển đồng hồ & Phím tắt:** Hỗ trợ **Bắt đầu (Start)**, **Tạm dừng (Pause)**, **Đặt lại (Reset)** cùng phím tắt `Space` (Chạy/Dừng) và `R` (Đặt lại).
 - **Đếm số phiên hoàn thành:** Tự động cộng dồn số phiên và tổng số phút tập trung trên giao diện.
 - **Âm thanh thông báo (có nút Bật/Tắt):** Phát chuông báo khi hết giờ (`winsound` trên Windows, fallback `bell()` trên macOS/Linux) và cho phép tắt tiếng khi học nơi yên tĩnh.
@@ -46,8 +50,8 @@
 ```text
 Timeora/
 │
-├── main.py        # Giao diện Tkinter, phím tắt, ghim cửa sổ & mục tiêu
-├── timer.py       # Logic đồng hồ: Focus/Break, chọn thời gian, Start/Pause/Reset & đếm phiên
+├── main.py        # Giao diện Tkinter, hiển thị trạng thái, phím tắt & ghim cửa sổ
+├── timer.py       # Logic đồng hồ: Focus/Break, đổi màu theo thời gian, Start/Pause/Reset & đếm phiên
 ├── sound.py       # Tính năng phát âm thanh thông báo (hỗ trợ bật/tắt)
 ├── .gitignore     # Bỏ qua file tạm khi đẩy lên GitHub
 └── README.md      # Tài liệu giới thiệu & hướng dẫn sử dụng
@@ -63,7 +67,8 @@ Timeora/
 | Chuyển chế độ Tập trung / Nghỉ ngắn (Pomodoro) | `timer.py`, `main.py` | `FocusTimer.set_mode()`, `switch_mode()` |
 | 4 mốc thời gian chọn nhanh (`15`, `25`, `45`, `60` phút) | `timer.py` | `PRESETS`, `FocusTimer.set_minutes()` |
 | Tùy chỉnh thời gian nhập tay (`1–180` phút) | `main.py` | `TimeoraApp.apply_custom()` |
-| Mục tiêu phiên học (Task hiện tại) | `main.py` | `self.task_entry`, `on_session_done()` |
+| Đổi màu đồng hồ (Trắng → Vàng → Đỏ dịu) | `timer.py`, `main.py` | `FocusTimer.get_time_color()`, `update_display()` |
+| Trạng thái Sẵn sàng / Đang chạy / Paused | `timer.py`, `main.py` | `self.state`, `STATUS_STYLES`, `self.status_label` |
 | Điều khiển Start / Pause / Reset & đếm ngược | `timer.py` | `start()`, `pause()`, `reset()`, `_countdown()` |
 | Phím tắt bàn phím (`Space`, `R`) | `main.py` | `TimeoraApp.on_key()` |
 | Đếm số phiên hoàn thành (chỉ tính phiên Tập trung) | `timer.py` | `sessions`, `total_minutes`, `_countdown()` |
@@ -90,8 +95,8 @@ python main.py
 ## 🚀 Hướng dẫn sử dụng
 
 1. **Chọn chế độ & thời gian:** Chọn **Tập trung** (mốc nhanh `15p`, `25p`, `45p`, `60p` hoặc tự nhập `1–180` phút) hoặc chuyển sang **Nghỉ ngắn (5p)**.
-2. **Đặt mục tiêu (tùy chọn):** Gõ tên công việc đang làm vào ô **Mục tiêu** rồi nhấn `Enter`.
-3. **Điều khiển đồng hồ:** Nhấn nút **Bắt đầu / Tạm dừng / Đặt lại**, hoặc dùng phím tắt `Space` (Chạy/Dừng) và `R` (Đặt lại).
+2. **Điều khiển đồng hồ:** Nhấn nút **Bắt đầu / Tạm dừng / Đặt lại**, hoặc dùng phím tắt `Space` (Chạy/Dừng) và `R` (Đặt lại).
+3. **Quan sát trạng thái & màu sắc:** Dòng trạng thái dưới đồng hồ cho biết đang **Đang chạy** hay **Tạm dừng (Paused)**; chữ số đồng hồ tự đổi sang **vàng** khi còn 1/3 thời gian và **đỏ dịu** khi sắp hết giờ.
 4. **Tùy chọn nhanh:** Tích/bỏ tích **Âm thanh** để bật/tắt chuông báo, hoặc tích **Ghim cửa sổ** để đồng hồ luôn hiện trên các ứng dụng khác.
 
 ---
