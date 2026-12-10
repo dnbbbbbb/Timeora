@@ -6,8 +6,10 @@ except ImportError:
     winsound = None
 
 
-def play_done_sound(root):
-    """Phát tiếng chuông thông báo (Windows dùng winsound, HĐH khác dùng bell)."""
+def play_done_sound(root, enabled: bool = True):
+    """Phát tiếng chuông nếu đang bật âm thanh (Windows dùng winsound, HĐH khác dùng bell)."""
+    if not enabled:
+        return
     if winsound:
         winsound.Beep(1000, 500)
     else:

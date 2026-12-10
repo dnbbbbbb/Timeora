@@ -4,7 +4,7 @@
 ![Tkinter](https://img.shields.io/badge/GUI-Tkinter-2C5282?style=for-the-badge)
 ![Dependencies](https://img.shields.io/badge/Dependencies-None-22C55E?style=for-the-badge)
 
-> **Timeora** là ứng dụng desktop đếm ngược thời gian tập trung tối giản viết bằng Python & Tkinter — tách rõ từng chức năng theo module, **không cần cài thư viện ngoài**, không cần cơ sở dữ liệu.
+> **Timeora** là ứng dụng desktop đếm ngược thời gian tập trung theo phương pháp Pomodoro viết bằng Python & Tkinter — tách rõ từng chức năng theo module, **không cần cài thư viện ngoài**, không cần cơ sở dữ liệu.
 
 ---
 
@@ -23,18 +23,21 @@
 ## 🎯 Tổng quan
 
 **Timeora** được xây dựng hoàn toàn bằng thư viện chuẩn của Python (`tkinter`, `ctypes`, `winsound`) và tách gọn thành **3 module độc lập** (Giao diện – Logic đồng hồ – Âm thanh), giúp mã nguồn ngắn gọn, dễ đọc và dễ thuyết trình từng tính năng:
-- Hỗ trợ **HiDPI** hiển thị sắc nét trên Windows.
+- Hỗ trợ **HiDPI** hiển thị sắc nét trên màn hình Windows độ phân giải cao.
 - Không sinh thư mục tạm `__pycache__` khi chạy.
 
 ---
 
 ## ✨ Tính năng
 
-- **4 mốc thời gian phổ biến có sẵn:** `15p`, `25p` (Pomodoro), `45p` và `60p`.
+- **Chế độ Tập trung / Nghỉ ngắn (Pomodoro):** Chuyển nhanh giữa phiên tập trung và phiên nghỉ ngắn `5 phút` (chỉ cộng số phiên hoàn thành khi kết thúc phiên tập trung).
+- **4 mốc thời gian phổ biến có sẵn:** `15p`, `25p`, `45p` và `60p`.
 - **Tùy chỉnh thời gian linh hoạt:** Nhập số phút bất kỳ từ `1` đến `180` phút (có kiểm tra dữ liệu đầu vào).
-- **Điều khiển đồng hồ:** Hỗ trợ **Bắt đầu (Start)**, **Tạm dừng (Pause)** và **Đặt lại (Reset)**.
-- **Đếm số phiên hoàn thành:** Tự động cộng dồn số phiên và tổng số phút đã hoàn thành ngay trên giao diện.
-- **Âm thanh thông báo:** Phát tiếng chuông khi hết giờ (`winsound` trên Windows, fallback `bell()` trên macOS/Linux).
+- **Mục tiêu phiên học:** Nhập tên công việc/môn học đang làm và hiển thị lại trong thông báo chúc mừng khi hoàn thành.
+- **Điều khiển đồng hồ & Phím tắt:** Hỗ trợ **Bắt đầu (Start)**, **Tạm dừng (Pause)**, **Đặt lại (Reset)** cùng phím tắt `Space` (Chạy/Dừng) và `R` (Đặt lại).
+- **Đếm số phiên hoàn thành:** Tự động cộng dồn số phiên và tổng số phút tập trung trên giao diện.
+- **Âm thanh thông báo (có nút Bật/Tắt):** Phát chuông báo khi hết giờ (`winsound` trên Windows, fallback `bell()` trên macOS/Linux) và cho phép tắt tiếng khi học nơi yên tĩnh.
+- **Ghim cửa sổ (Always on Top):** Giữ đồng hồ luôn nổi trên cùng để dễ theo dõi khi học tập hoặc làm việc.
 
 ---
 
@@ -43,9 +46,9 @@
 ```text
 Timeora/
 │
-├── main.py        # Giao diện Tkinter (hiển thị & nhận thao tác người dùng)
-├── timer.py       # Logic đồng hồ (chọn thời gian, Start/Pause/Reset, đếm ngược, đếm phiên)
-├── sound.py       # Tính năng phát âm thanh thông báo khi hết giờ
+├── main.py        # Giao diện Tkinter, phím tắt, ghim cửa sổ & mục tiêu
+├── timer.py       # Logic đồng hồ: Focus/Break, chọn thời gian, Start/Pause/Reset & đếm phiên
+├── sound.py       # Tính năng phát âm thanh thông báo (hỗ trợ bật/tắt)
 ├── .gitignore     # Bỏ qua file tạm khi đẩy lên GitHub
 └── README.md      # Tài liệu giới thiệu & hướng dẫn sử dụng
 ```
@@ -56,12 +59,16 @@ Timeora/
 
 | Chức năng | File | Vị trí (Hàm / Biến) |
 | :--- | :--- | :--- |
-| Giao diện chính, nút bấm & bật HiDPI | `main.py` | `TimeoraApp.build_ui()`, `SetProcessDpiAwareness(1)` |
-| Kiểm tra & áp dụng thời gian tự nhập (`1–180` phút) | `main.py` | `TimeoraApp.apply_custom()` |
+| Giao diện chính, HiDPI & không tạo `__pycache__` | `main.py` | `TimeoraApp.build_ui()`, `SetProcessDpiAwareness(1)` |
+| Chuyển chế độ Tập trung / Nghỉ ngắn (Pomodoro) | `timer.py`, `main.py` | `FocusTimer.set_mode()`, `switch_mode()` |
 | 4 mốc thời gian chọn nhanh (`15`, `25`, `45`, `60` phút) | `timer.py` | `PRESETS`, `FocusTimer.set_minutes()` |
-| Điều khiển Start / Pause / Reset | `timer.py` | `start()`, `pause()`, `reset()` |
-| Đếm ngược từng giây & đếm số phiên hoàn thành | `timer.py` | `FocusTimer._countdown()`, `sessions`, `total_minutes` |
-| Phát âm thanh thông báo khi hết giờ | `sound.py` | `play_done_sound()` |
+| Tùy chỉnh thời gian nhập tay (`1–180` phút) | `main.py` | `TimeoraApp.apply_custom()` |
+| Mục tiêu phiên học (Task hiện tại) | `main.py` | `self.task_entry`, `on_session_done()` |
+| Điều khiển Start / Pause / Reset & đếm ngược | `timer.py` | `start()`, `pause()`, `reset()`, `_countdown()` |
+| Phím tắt bàn phím (`Space`, `R`) | `main.py` | `TimeoraApp.on_key()` |
+| Đếm số phiên hoàn thành (chỉ tính phiên Tập trung) | `timer.py` | `sessions`, `total_minutes`, `_countdown()` |
+| Ghim cửa sổ luôn nổi trên cùng (Always on Top) | `main.py` | `self.topmost`, `attributes("-topmost", ...)` |
+| Âm thanh thông báo & bật/tắt tiếng (Mute) | `sound.py`, `main.py` | `play_done_sound()`, `self.sound_enabled` |
 
 ---
 
@@ -82,9 +89,10 @@ python main.py
 
 ## 🚀 Hướng dẫn sử dụng
 
-1. **Chọn thời gian:** Nhấn một trong 4 nút `15p`, `25p`, `45p`, `60p` hoặc nhập số phút tùy chỉnh rồi nhấn **Đặt** (hoặc phím `Enter`).
-2. **Điều khiển:** Nhấn **Bắt đầu** để đếm ngược, **Tạm dừng** khi cần nghỉ, hoặc **Đặt lại** để quay về mốc thời gian ban đầu.
-3. **Hoàn thành phiên:** Khi đồng hồ về `00:00`, ứng dụng phát âm thanh thông báo, hiện hộp thoại chúc mừng và tự động tăng bộ đếm số phiên.
+1. **Chọn chế độ & thời gian:** Chọn **Tập trung** (mốc nhanh `15p`, `25p`, `45p`, `60p` hoặc tự nhập `1–180` phút) hoặc chuyển sang **Nghỉ ngắn (5p)**.
+2. **Đặt mục tiêu (tùy chọn):** Gõ tên công việc đang làm vào ô **Mục tiêu** rồi nhấn `Enter`.
+3. **Điều khiển đồng hồ:** Nhấn nút **Bắt đầu / Tạm dừng / Đặt lại**, hoặc dùng phím tắt `Space` (Chạy/Dừng) và `R` (Đặt lại).
+4. **Tùy chọn nhanh:** Tích/bỏ tích **Âm thanh** để bật/tắt chuông báo, hoặc tích **Ghim cửa sổ** để đồng hồ luôn hiện trên các ứng dụng khác.
 
 ---
 
