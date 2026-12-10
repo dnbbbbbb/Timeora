@@ -15,7 +15,7 @@
 
 - [⏱️ Timeora — Focus Timer](#️-timeora--focus-timer)
   - [📖 Mục lục](#-mục-lục)
-  - [📸 Hình ảnh giao diện \& tính năng](#-hình-ảnh-giao-diện--tính-năng)
+  - [📸 Hình ảnh \& Video demo](#-hình-ảnh--video-demo)
   - [🎯 Tổng quan](#-tổng-quan)
   - [✨ Tính năng](#-tính-năng)
   - [📂 Cấu trúc dự án](#-cấu-trúc-dự-án)
@@ -31,7 +31,9 @@
 
 ---
 
-## 📸 Hình ảnh giao diện & tính năng
+## 📸 Hình ảnh & Video demo
+
+> 🎬 **Video demo & hướng dẫn sử dụng (1 phút 30 giây):** Xem hoặc tải trực tiếp tại **[assets/Timeora_Demo.mp4](assets/Timeora_Demo.mp4)** *(1920×1080 Full HD, kèm giọng thuyết minh tiếng Việt & hiệu ứng click chuột/gõ bàn phím)*.
 
 <table>
   <tr>
@@ -96,7 +98,8 @@ Timeora/
 ├── main.py            # Giao diện Tkinter, icon, khóa/mờ nút theo trạng thái & HiDPI
 ├── timer.py           # Logic đồng hồ: Focus/Break, đổi màu, Start/Pause/Hủy dừng/Reset & đếm phiên
 ├── sound.py           # Phát âm thanh thông báo đa nền tảng (Windows / macOS / Linux)
-├── assets/            # Ảnh chụp minh họa giao diện và từng tính năng
+├── assets/            # Ảnh chụp minh họa và video demo
+│   ├── Timeora_Demo.mp4  # Video demo & hướng dẫn sử dụng (1p30s, 1080p Full HD, thuyết minh & SFX)
 │   ├── preview.png    # Tổng quan (Sẵn sàng)
 │   ├── running.png    # Đang chạy & cảnh báo vàng
 │   ├── paused.png     # Tạm dừng (Hủy dừng) & cảnh báo đỏ
