@@ -1,17 +1,3 @@
-# Python cache & build files
 __pycache__/
-*.py[cod]
-*$py.class
-
-# Virtual environments
+*.pyc
 .venv/
-venv/
-env/
-
-# IDE / Editor settings
-.vscode/
-.idea/
-
-# OS files
-.DS_Store
-Thumbs.db

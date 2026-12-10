@@ -1,7 +1,17 @@
 """main.py - Ứng dụng đồng hồ tập trung Timeora (Tkinter)."""
 
+import sys
+
+sys.dont_write_bytecode = True  # Không tự sinh thư mục __pycache__
+
 import tkinter as tk
 from tkinter import messagebox
+
+try:
+    import ctypes
+    ctypes.windll.shcore.SetProcessDpiAwareness(1)  # Bật HiDPI giúp chữ & UI sắc nét trên Windows
+except Exception:
+    pass
 
 try:
     import winsound
@@ -18,8 +28,7 @@ class TimeoraApp:
     def __init__(self, root: tk.Tk):
         self.root = root
         self.root.title("Timeora")
-        self.root.geometry("380x400")
-        self.root.configure(bg=BG)
+        self.root.configure(bg=BG, padx=28, pady=20)
         self.root.resizable(False, False)
 
         # Trạng thái bộ đếm (lưu tạm trong RAM, không dùng CSDL)
@@ -34,43 +43,43 @@ class TimeoraApp:
 
     # ---------- 1. XÂY DỰNG GIAO DIỆN ----------
     def build_ui(self):
-        tk.Label(self.root, text="TIMEORA", font=("Segoe UI", 20, "bold"), bg=BG, fg=ACCENT).pack(pady=(16, 4))
+        tk.Label(self.root, text="TIMEORA", font=("Segoe UI", 20, "bold"), bg=BG, fg=ACCENT).pack(pady=(0, 6))
 
         self.timer_label = tk.Label(self.root, text="25:00", font=("Consolas", 52, "bold"), bg=BG, fg=FG)
         self.timer_label.pack(pady=8)
 
         # 4 nút chọn nhanh thời gian
         preset_frame = tk.Frame(self.root, bg=BG)
-        preset_frame.pack(pady=6)
+        preset_frame.pack(pady=8)
         for m in PRESETS:
             tk.Button(
                 preset_frame, text=f"{m}p", width=5, font=("Segoe UI", 10, "bold"),
-                bg=BTN, fg=FG, relief="flat", command=lambda x=m: self.set_time(x)
+                bg=BTN, fg=FG, relief="flat", pady=4, command=lambda x=m: self.set_time(x)
             ).pack(side="left", padx=4)
 
         # Ô nhập thời gian tùy chỉnh
         custom_frame = tk.Frame(self.root, bg=BG)
         custom_frame.pack(pady=10)
-        tk.Label(custom_frame, text="Tùy chỉnh (phút):", bg=BG, fg=FG).pack(side="left")
-        self.custom_entry = tk.Entry(custom_frame, width=6, justify="center")
+        tk.Label(custom_frame, text="Tùy chỉnh (phút):", font=("Segoe UI", 10), bg=BG, fg=FG).pack(side="left")
+        self.custom_entry = tk.Entry(custom_frame, width=6, font=("Segoe UI", 10), justify="center")
         self.custom_entry.pack(side="left", padx=6)
         self.custom_entry.bind("<Return>", lambda _: self.apply_custom())
-        tk.Button(custom_frame, text="Đặt", bg=BTN, fg=FG, relief="flat", command=self.apply_custom).pack(side="left")
+        tk.Button(custom_frame, text="Đặt", font=("Segoe UI", 10), bg=BTN, fg=FG, relief="flat", padx=10, command=self.apply_custom).pack(side="left")
 
         # 3 nút điều khiển: Start / Pause / Reset
         ctrl_frame = tk.Frame(self.root, bg=BG)
         ctrl_frame.pack(pady=14)
-        tk.Button(ctrl_frame, text="Bắt đầu", width=9, bg="#22C55E", fg="#052E16", font=("Segoe UI", 10, "bold"), relief="flat", command=self.start).pack(side="left", padx=4)
-        tk.Button(ctrl_frame, text="Tạm dừng", width=9, bg="#F59E0B", fg="#451A03", font=("Segoe UI", 10, "bold"), relief="flat", command=self.pause).pack(side="left", padx=4)
-        tk.Button(ctrl_frame, text="Đặt lại", width=9, bg="#EF4444", fg=FG, font=("Segoe UI", 10, "bold"), relief="flat", command=self.reset).pack(side="left", padx=4)
+        tk.Button(ctrl_frame, text="Bắt đầu", width=9, bg="#22C55E", fg="#052E16", font=("Segoe UI", 10, "bold"), relief="flat", pady=5, command=self.start).pack(side="left", padx=4)
+        tk.Button(ctrl_frame, text="Tạm dừng", width=9, bg="#F59E0B", fg="#451A03", font=("Segoe UI", 10, "bold"), relief="flat", pady=5, command=self.pause).pack(side="left", padx=4)
+        tk.Button(ctrl_frame, text="Đặt lại", width=9, bg="#EF4444", fg=FG, font=("Segoe UI", 10, "bold"), relief="flat", pady=5, command=self.reset).pack(side="left", padx=4)
 
         # Hiển thị số phiên hoàn thành & nút mở biểu đồ
-        self.session_label = tk.Label(self.root, text="Hoàn thành: 0 phiên (0 phút)", bg=BG, fg="#94A3B8", font=("Segoe UI", 10))
-        self.session_label.pack(pady=(6, 10))
+        self.session_label = tk.Label(self.root, text="Hoàn thành: 0 phiên (0 phút)", bg=BG, fg="#CBD5E1", font=("Segoe UI", 10))
+        self.session_label.pack(pady=(6, 12))
 
         tk.Button(
             self.root, text="Xem biểu đồ thống kê", bg=ACCENT, fg=BG,
-            font=("Segoe UI", 10, "bold"), relief="flat", padx=14, pady=5,
+            font=("Segoe UI", 10, "bold"), relief="flat", padx=14, pady=6,
             command=lambda: statistics.show_chart(self.root, self.history)
         ).pack()
 
