@@ -1,15 +1,22 @@
 PRESETS = [15, 25, 45, 60]
 BREAK_MINUTES = 5
-MAX_SECONDS = 180 * 60
+MAX_HOURS = 23
+MAX_SECONDS = MAX_HOURS * 3600 + 59 * 60 + 59
 
 
 def format_duration(total_seconds: int) -> str:
     if total_seconds <= 0:
         return "0 phút"
-    mins, secs = divmod(total_seconds, 60)
-    if mins and secs:
-        return f"{mins} phút {secs} giây"
-    return f"{mins} phút" if mins else f"{secs} giây"
+    hours, rem = divmod(total_seconds, 3600)
+    mins, secs = divmod(rem, 60)
+    parts = []
+    if hours:
+        parts.append(f"{hours} giờ")
+    if mins:
+        parts.append(f"{mins} phút")
+    if secs:
+        parts.append(f"{secs} giây")
+    return " ".join(parts)
 
 
 class FocusTimer:
@@ -34,14 +41,21 @@ class FocusTimer:
     def set_mode(self, mode: str, duration_seconds=None):
         self.mode = mode
         default_sec = (BREAK_MINUTES if mode == "break" else 25) * 60
-        self.duration_seconds = default_sec if duration_seconds is None else duration_seconds
+        self.duration_seconds = default_sec if duration_seconds is None else max(0, min(MAX_SECONDS, duration_seconds))
         self.reset()
 
     def set_minutes(self, minutes: int):
         self.set_mode("focus", minutes * 60)
 
+    def set_duration(self, duration_seconds: int):
+        if self.state != "ready":
+            return
+        self.duration_seconds = max(0, min(MAX_SECONDS, duration_seconds))
+        self.seconds_left = self.duration_seconds
+        self.on_update()
+
     def start(self):
-        if self.state == "running":
+        if self.state == "running" or self.seconds_left <= 0:
             return
         self.state = "running"
         self.on_update()
@@ -59,6 +73,12 @@ class FocusTimer:
             self.pause()
         elif self.state == "paused":
             self.start()
+
+    def toggle_play(self):
+        if self.state == "ready":
+            self.start()
+        else:
+            self.toggle_pause()
 
     def reset(self):
         self._cancel_timer()
@@ -82,11 +102,18 @@ class FocusTimer:
             self.total_seconds += self.duration_seconds
         self.on_finish()
 
+    def get_hms(self) -> tuple[int, int, int]:
+        hours, rem = divmod(self.seconds_left, 3600)
+        mins, secs = divmod(rem, 60)
+        return hours, mins, secs
+
     def format_time(self) -> str:
-        mins, secs = divmod(self.seconds_left, 60)
-        return f"{mins:02d}:{secs:02d}"
+        hours, mins, secs = self.get_hms()
+        return f"{hours:02d}:{mins:02d}:{secs:02d}"
 
     def get_time_color(self) -> str:
+        if self.state == "ready" or self.duration_seconds <= 0:
+            return "#F8FAFC"
         total = self.duration_seconds
         if self.seconds_left <= min(5 * 60, total * 0.2):
             return "#F87171"
