@@ -3,8 +3,8 @@ __pycache__/
 .venv/
 build/
 dist/
+release/
 *.spec
-tempCodeRunnerFile.py
 CODE_DETAIL.md
 *.docx
-Bao_cao_du_an_Timeora.docx
+*.pdf
