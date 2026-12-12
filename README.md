@@ -1,4 +1,4 @@
-# ⏱️ Timeora — Focus Timer (Windows)
+# Timeora — Focus Timer (Windows)
 
 > *Focus better. Achieve more.*
 
@@ -13,7 +13,7 @@
 
 ## Mục lục
 
-- [⏱️ Timeora — Focus Timer (Windows)](#️-timeora--focus-timer-windows)
+- [Timeora — Focus Timer (Windows)](#timeora--focus-timer-windows)
   - [Mục lục](#mục-lục)
   - [Hình ảnh](#hình-ảnh)
   - [Tính năng](#tính-năng)
